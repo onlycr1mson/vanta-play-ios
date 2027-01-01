@@ -95,7 +95,7 @@ struct RootView: View {
         VStack(spacing: 14) {
             Text("Couldn't load the page").font(.headline)
             Button("Try again") { pages.current.reload() }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
                 .glass(Capsule())

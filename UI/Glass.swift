@@ -49,7 +49,7 @@ struct GlassButton: View {
                 .background { if lit { Circle().fill(.white.opacity(0.16)) } }
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .glass(Circle())
         .accessibilityLabel(badge > 0 ? "\(label), \(badge) open" : label)
     }

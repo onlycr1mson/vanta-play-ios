@@ -18,6 +18,14 @@ a {
   -webkit-touch-callout: default !important;
 }
 
+.page-container {
+  animation: vanta-in 0.32s ease-out;
+}
+
+@keyframes vanta-in {
+  from { opacity: 0; }
+}
+
 ytm-pivot-bar-renderer {
   display: none !important;
 }

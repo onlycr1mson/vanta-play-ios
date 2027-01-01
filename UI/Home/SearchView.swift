@@ -26,7 +26,7 @@ struct SearchView: View {
                         .onSubmit { go(text) }
                     if !text.isEmpty {
                         Button { text = "" } label: { Icon("close", 14).frame(width: 30, height: 44) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                             .accessibilityLabel("Clear")
                     }
                 }
@@ -40,7 +40,7 @@ struct SearchView: View {
                 HStack(spacing: 8) {
                     ForEach(kinds, id: \.0) { name, code in
                         Button(name) { kind = kind == code ? "" : code }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                             .font(.system(size: 14, weight: .medium))
                             .padding(.horizontal, 14)
                             .frame(height: 36)
@@ -84,12 +84,12 @@ struct SearchView: View {
                 .frame(height: 48)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             if text.isEmpty {
                 Button { library.searches.removeAll { $0 == idea } } label: {
                     Icon("close", 13).foregroundStyle(Color.soft).frame(width: 44, height: 48)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel("Remove \(idea)")
             }
         }

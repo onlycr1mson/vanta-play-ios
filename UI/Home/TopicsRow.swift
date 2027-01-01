@@ -63,7 +63,7 @@ struct TopicsRow: View {
         small("plus", "Add a topic") { adding = true }
         if !chips.isEmpty || !library.topics.isEmpty {
             Button(editing ? "Done" : "Edit") { editing.toggle() }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .font(.system(size: 14, weight: .medium))
                 .padding(.horizontal, 14)
                 .frame(height: 36)
@@ -71,7 +71,7 @@ struct TopicsRow: View {
         }
         if hidden > 0 {
             Button("Show \(hidden) hidden") { library.hiddenChips = [] }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .font(.system(size: 13))
                 .foregroundStyle(Color.soft)
                 .padding(.horizontal, 6)
@@ -92,7 +92,7 @@ struct TopicsRow: View {
             .background { if on || mine { Capsule().fill(options.accentColor.opacity(on ? 1 : 0.4)) } }
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .glass(Capsule())
         .accessibilityLabel(editing && remove != nil ? "Remove \(name)" : name)
     }
