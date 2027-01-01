@@ -11,7 +11,7 @@
 
 html,
 body {
-  background: #0f0f0f !important;
+  background: #050505 !important;
 }
 
 a {
@@ -22,8 +22,61 @@ ytm-pivot-bar-renderer {
   display: none !important;
 }
 
+ytm-mobile-topbar-renderer,
+.mobile-topbar-header-background {
+  display: none !important;
+}
+
 ytm-app {
-  padding-bottom: 120px !important;
+  padding-top: var(--vanta-top, 0) !important;
+  padding-bottom: calc(var(--vanta-bottom, 110px) + 12px) !important;
+}
+
+.vanta-chips :is(ytm-feed-filter-chip-bar-renderer, ytm-chip-cloud-renderer, chip-bar-view-model) {
+  position: absolute !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.vanta-player #player-container-id {
+  top: 0 !important;
+}
+
+.vanta-player .ytp-unmute {
+  display: none !important;
+}
+
+.vanta-player.vanta-ctl #player-control-container {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.vanta-player ytm-engagement-panel.engagement-panel-use-visibility {
+  top: var(--vanta-ph, 226px) !important;
+}
+
+.engagement-panel-container {
+  background: #0a0a0a !important;
+  border-radius: 28px 28px 0 0 !important;
+}
+
+.ytVideoMetadataCarouselViewModelHost {
+  border-radius: 20px !important;
+}
+
+.ytSpecBottomSheetLayoutHost {
+  border-radius: 32px !important;
+  background: rgba(18, 18, 18, 0.72) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(1.6) !important;
+  backdrop-filter: blur(30px) saturate(1.6) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+.vanta-focus .related-items-container,
+.vanta-focus ytm-browse ytm-rich-grid-renderer {
+  display: none !important;
 }
 
 ytm-video-with-context-renderer .media-item-thumbnail-container,

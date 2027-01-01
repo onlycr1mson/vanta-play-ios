@@ -3,12 +3,15 @@ import SwiftUI
 struct GlowBorder: UIViewRepresentable {
     let look: String
     let strength: Double
+    let size: Double
+    let inset: Double
 
     func makeUIView(context: Context) -> GlowView { GlowView() }
 
     func updateUIView(_ view: GlowView, context: Context) {
         view.alpha = strength
         view.show(look)
+        view.shape(size, inset)
     }
 }
 
@@ -17,6 +20,8 @@ final class GlowView: UIView {
     private let ring = CALayer()
     private var look = ""
     private var drawn = CGSize.zero
+    private var thick: CGFloat = 6
+    private var inset: CGFloat = 5
 
     private static let sets: [String: [UIColor]] = [
         "rainbow": [0, 0.08, 0.16, 0.36, 0.52, 0.76, 0.9, 1].map {
@@ -63,6 +68,14 @@ final class GlowView: UIView {
         colours.add(spin, forKey: "spin")
     }
 
+    func shape(_ size: Double, _ room: Double) {
+        guard thick != size || inset != room else { return }
+        thick = size
+        inset = room
+        drawn = .zero
+        setNeedsLayout()
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         guard bounds.width > 0, bounds.size != drawn else { return }
@@ -80,15 +93,15 @@ final class GlowView: UIView {
 
     private func ringImage() -> UIImage {
         UIGraphicsImageRenderer(bounds: bounds).image { context in
-            let radius = max(Self.screenRadius, 12)
-            let path = UIBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), cornerRadius: radius)
+            let away = inset + thick / 2
+            let radius = max(Self.screenRadius - away, 10)
+            let path = UIBezierPath(roundedRect: bounds.insetBy(dx: away, dy: away), cornerRadius: radius)
             UIColor.white.setStroke()
-            context.cgContext.setShadow(offset: .zero, blur: 14 * UIScreen.main.scale, color: UIColor.white.cgColor)
-            path.lineWidth = 3
+            context.cgContext.setShadow(offset: .zero, blur: 16 * UIScreen.main.scale, color: UIColor.white.cgColor)
+            path.lineWidth = thick
             path.stroke()
             path.stroke()
             context.cgContext.setShadow(offset: .zero, blur: 0, color: nil)
-            path.lineWidth = 4
             path.stroke()
         }
     }

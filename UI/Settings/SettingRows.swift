@@ -24,7 +24,7 @@ struct SetGroup<Content: View>: View {
             VStack(alignment: .leading, spacing: 20) { content }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
     }
 }
@@ -73,7 +73,7 @@ struct SetPick: View {
                             .font(.system(size: 14, weight: .medium))
                             .padding(.horizontal, 14)
                             .frame(height: 38)
-                            .background(pick == key ? options.accentColor : Color.card2, in: Capsule())
+                            .background(pick == key ? options.accentColor : .white.opacity(0.09), in: Capsule())
                             .accessibilityAddTraits(pick == key ? .isSelected : [])
                     }
                 }
@@ -115,13 +115,15 @@ struct SetDots: View {
 
 struct SetSlide: View {
     let title: String
+    var note = ""
     @Binding var value: Double
+    let range: ClosedRange<Double>
     @EnvironmentObject private var options: Options
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SetText(title: title)
-            Slider(value: $value, in: 0.3...1).tint(options.accentColor)
+            SetText(title: title, note: note)
+            Slider(value: $value, in: range).tint(options.accentColor)
         }
     }
 }
@@ -141,7 +143,7 @@ struct SetAction: View {
                 .font(.system(size: 14, weight: .medium))
                 .padding(.horizontal, 16)
                 .frame(height: 38)
-                .background(Color.card2, in: Capsule())
+                .background(.white.opacity(0.1), in: Capsule())
         }
     }
 }

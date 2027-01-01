@@ -2,47 +2,93 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var pages: Pages
+    @EnvironmentObject private var player: Player
     @EnvironmentObject private var options: Options
-    @State private var showTabs = false
+    @Environment(\.scenePhase) private var phase
+    @State private var showLibrary = false
     @State private var showSettings = false
+    @State private var searching = false
 
     var body: some View {
         GeometryReader { geo in
-            let low = max(geo.safeAreaInsets.bottom - 12, 12)
-            ZStack(alignment: .bottom) {
-                (pages.full ? Color.black : Color.page).ignoresSafeArea()
+            let inset = geo.safeAreaInsets
+            let screen = CGSize(
+                width: geo.size.width + inset.leading + inset.trailing,
+                height: geo.size.height + inset.top + inset.bottom
+            )
+            let low = max(inset.bottom - 12, 14)
+            let open = player.mode == .open
+            let modal = open ? player.page.modal : pages.current.modal
+
+            ZStack(alignment: .top) {
+                Color.page
 
                 PageHost(current: pages.current, awake: pages.awake)
-                    .padding(.bottom, pages.current.onShorts && !pages.full ? low + 66 : 0)
-                    .ignoresSafeArea(.container, edges: pages.full ? .all : .bottom)
+                    .padding(.leading, inset.leading)
+                    .padding(.trailing, inset.trailing)
+                    .padding(.bottom, pages.current.onShorts ? low + 66 : 0)
 
-                if pages.current.failed {
-                    offline
-                } else if !pages.current.loaded {
-                    ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+                if pages.current.failed { offline } else if !pages.current.loaded && pages.started { ProgressView().frame(maxHeight: .infinity) }
 
-                if !pages.full {
-                    GlassBar(showTabs: $showTabs, showSettings: $showSettings)
-                        .padding(.bottom, low - geo.safeAreaInsets.bottom)
+                if !open && !modal {
+                    TopBar(searching: $searching)
+                        .padding(.top, inset.top + 4)
+                        .padding(.horizontal, inset.leading)
+                        .offset(y: pages.current.scrolledAway ? -(inset.top + 110) : 0)
+                        .animation(.snappy(duration: 0.3), value: pages.current.scrolledAway)
                         .transition(.opacity)
                 }
 
-                if options.border != "off" && !pages.full {
-                    GlowBorder(look: options.border, strength: options.borderLight)
-                        .ignoresSafeArea()
+                if player.mode != .off {
+                    PlayerLayer(screen: screen, inset: inset, low: low).transition(.opacity)
+                }
+
+                if !player.full && !modal {
+                    GlassBar(showLibrary: $showLibrary, showSettings: $showSettings)
+                        .padding(.bottom, low)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .transition(.opacity)
+                }
+
+                if searching {
+                    SearchView(shown: $searching).padding(.top, inset.top + 4).transition(.opacity)
+                }
+
+                if !pages.started && !pages.current.failed {
+                    LoadingScreen(progress: pages.current.progress).transition(.opacity)
+                }
+
+                if options.border != "off" && !player.full {
+                    GlowBorder(look: options.border, strength: options.borderLight, size: options.borderSize, inset: options.borderIn)
                         .allowsHitTesting(false)
                         .transition(.opacity)
                 }
             }
-            .onChange(of: geo.size.width > geo.size.height) { _, wide in pages.turned(wide: wide) }
+            .frame(width: screen.width, height: screen.height)
+            .ignoresSafeArea()
+            .animation(.spring(response: 0.4, dampingFraction: 0.86), value: player.mode)
+            .animation(.easeInOut(duration: 0.25), value: player.full)
+            .animation(.easeOut(duration: 0.2), value: modal)
+            .animation(.easeOut(duration: 0.2), value: searching)
+            .animation(.easeOut(duration: 0.4), value: pages.started)
+            .onChange(of: geo.size.width > geo.size.height) { _, wide in player.turned(wide: wide) }
+            .onChange(of: inset.top, initial: true) { setRoom(inset, low) }
         }
         .ignoresSafeArea(.keyboard)
-        .statusBarHidden(pages.full)
-        .persistentSystemOverlays(pages.full ? .hidden : .automatic)
+        .statusBarHidden(player.full)
+        .persistentSystemOverlays(player.full ? .hidden : .automatic)
         .onChange(of: options.pageJSON) { pages.styleAll() }
-        .sheet(isPresented: $showTabs) { TabsView() }
+        .onChange(of: options.autoplay) { player.tell() }
+        .onChange(of: phase) { old, new in
+            if old == .active && new == .inactive { player.leaving() }
+            if new == .active { player.returned() }
+        }
+        .sheet(isPresented: $showLibrary) { LibraryView() }
         .sheet(isPresented: $showSettings) { SettingsView() }
+    }
+
+    private func setRoom(_ inset: EdgeInsets, _ low: CGFloat) {
+        pages.setRoom(top: inset.top + 58, home: 42, bottom: low + 66)
     }
 
     private var offline: some View {

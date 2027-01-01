@@ -8,11 +8,16 @@ extension PageModel: WKNavigationDelegate, WKUIDelegate {
         guard url.scheme == "https" || url.scheme == "http" else { return .cancel }
 
         let isMain = navigationAction.targetFrame?.isMainFrame ?? true
-        if isMain, !Self.staysInside(url) {
-            _ = await UIApplication.shared.open(url)
+        guard isMain else { return .allow }
+        if !Self.staysInside(url) {
+            _ = await UIApplication.shared.open(Self.unwrapped(url))
             return .cancel
         }
-        if isMain, url.host?.hasPrefix("accounts.google.") == true { signingIn = true }
+        if !isPlayer, navigationAction.navigationType != .backForward, Links.video(url) != nil {
+            pages?.play(url)
+            return .cancel
+        }
+        if url.host?.hasPrefix("accounts.google.") == true { signingIn = true }
         return WKNavigationActionPolicy(rawValue: WKNavigationActionPolicy.allow.rawValue + 2) ?? .allow
     }
 
@@ -36,14 +41,16 @@ extension PageModel: WKNavigationDelegate, WKUIDelegate {
             return
         }
         completionHandler(UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
-            UIMenu(children: [
-                UIAction(title: "Open in new tab", image: UIImage(systemName: "plus.square.on.square")) { _ in
-                    self?.pages?.add(link, show: false)
-                },
-                UIAction(title: "Copy link", image: UIImage(systemName: "link")) { _ in
-                    UIPasteboard.general.url = link
-                }
-            ])
+            var items = [
+                UIAction(title: "Open in new tab", image: UIImage(named: "tabs")) { _ in self?.pages?.add(link, show: false) },
+                UIAction(title: "Copy link", image: UIImage(systemName: "link")) { _ in UIPasteboard.general.url = link }
+            ]
+            if let id = Links.video(link) {
+                items.insert(UIAction(title: "Add to queue", image: UIImage(named: "queue")) { _ in
+                    self?.pages?.player.library.addToQueue(id)
+                }, at: 0)
+            }
+            return UIMenu(children: items)
         })
     }
 
@@ -62,7 +69,13 @@ extension PageModel: WKNavigationDelegate, WKUIDelegate {
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        if pages?.current === self { reload() } else { sleep() }
+        if pages?.current === self || isPlayer { reload() } else { sleep() }
+    }
+
+    private static func unwrapped(_ url: URL) -> URL {
+        guard url.path == "/redirect" else { return url }
+        let target = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "q" }?.value
+        return target.flatMap(URL.init(string:)) ?? url
     }
 
     static func staysInside(_ url: URL) -> Bool {
