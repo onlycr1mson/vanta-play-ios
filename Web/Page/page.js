@@ -11,6 +11,11 @@
   const pref = (document.cookie.match(/(?:^|; )PREF=([^;]*)/) || [])[1] || '';
   if (!/(^|&)f6=/.test(pref)) {
     document.cookie = 'PREF=' + (pref ? pref + '&f6=400' : 'f6=400') + '; domain=.youtube.com; path=/; max-age=31536000; secure';
+    if (!sessionStorage.getItem('vanta-dark')) {
+      sessionStorage.setItem('vanta-dark', '1');
+      location.reload();
+      return;
+    }
   }
 
   const addStyle = () => {
