@@ -14,7 +14,7 @@ struct PageHost: UIViewRepresentable {
             holder.addSubview(view)
         }
         holder.setNeedsLayout()
-        if let view = current.view { holder.show(view, place: current.spot.flatMap(Spot.allCases.firstIndex) ?? Spot.allCases.count) }
+        if let view = current.view { holder.show(view, place: current.spot.flatMap { Spot.allCases.firstIndex(of: $0) } ?? Spot.allCases.count) }
     }
 
     final class Holder: UIView {
