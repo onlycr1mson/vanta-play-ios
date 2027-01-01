@@ -117,7 +117,7 @@
     post({
       t: 'state', id, title: data.title || '', by: data.author || '', at: v.currentTime || 0,
       length: ready && isFinite(v.duration) ? v.duration : 0, paused: v.paused, ad, live, height,
-      tall: v.videoHeight > v.videoWidth, quality: ownLevel || (S.quality === 'auto' ? 'auto' : quality),
+      tall: v.videoHeight > v.videoWidth, quality: ownLevel || S.quality,
       levels: [['auto', 'Auto' + (quality ? ' (' + quality + ')' : '')]].concat(
         (p.getAvailableQualityData ? p.getAvailableQualityData() : []).filter((x) => x.isPlayable).map((x) => [x.quality, x.qualityLabel])
       ),
