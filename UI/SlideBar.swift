@@ -46,9 +46,7 @@ struct SlideBar: View {
 
     private func label(_ spot: Spot, on: Bool) -> some View {
         VStack(spacing: 2) {
-            Image(systemName: spot.icon)
-                .font(.system(size: 17, weight: .semibold))
-                .frame(height: 20)
+            Icon(on ? spot.rawValue + "-on" : spot.rawValue)
             Text(spot.title).font(.system(size: 10, weight: .medium))
         }
         .foregroundStyle(.white.opacity(on ? 1 : 0.75))

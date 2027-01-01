@@ -14,15 +14,6 @@ enum Spot: String, CaseIterable, Identifiable {
         }
     }
 
-    var icon: String {
-        switch self {
-        case .home: return "house.fill"
-        case .shorts: return "bolt.fill"
-        case .subs: return "rectangle.stack.fill"
-        case .you: return "person.fill"
-        }
-    }
-
     var url: URL {
         switch self {
         case .home: return URL(string: "https://m.youtube.com/")!

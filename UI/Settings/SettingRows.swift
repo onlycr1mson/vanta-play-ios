@@ -13,7 +13,11 @@ struct SetGroup<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label(title, systemImage: icon)
+            Label {
+                Text(title)
+            } icon: {
+                Icon(icon, 18)
+            }
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Color.soft)
                 .padding(.leading, 6)

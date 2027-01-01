@@ -10,10 +10,10 @@ struct GlassBar: View {
         VStack(spacing: 10) {
             if pages.current.watching {
                 HStack {
-                    GlassButton(icon: "chevron.left", label: "Back") { pages.current.view?.goBack() }
+                    GlassButton(icon: "back", label: "Back") { pages.current.view?.goBack() }
                         .opacity(pages.current.canGoBack ? 1 : 0)
                     Spacer()
-                    GlassButton(icon: "pip.enter", label: "Mini player") { pages.current.run("pip()") }
+                    GlassButton(icon: "mini", label: "Mini player") { pages.current.run("pip()") }
                 }
                 .transition(.opacity)
             }
@@ -23,12 +23,12 @@ struct GlassBar: View {
                         pages.select($0)
                     }
                     GlassButton(
-                        icon: "square.on.square",
+                        icon: "tabs",
                         label: "Tabs",
                         badge: pages.extras.count,
                         lit: pages.current.spot == nil
                     ) { showTabs = true }
-                    GlassButton(icon: "gearshape.fill", label: "Settings") { showSettings = true }
+                    GlassButton(icon: "settings", label: "Settings") { showSettings = true }
                 }
             }
         }
@@ -65,7 +65,7 @@ struct GlassButton: View {
                 .frame(width: 22, height: 22)
                 .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(lineWidth: 2))
         } else {
-            Image(systemName: icon).font(.system(size: 17, weight: .semibold))
+            Icon(icon)
         }
     }
 }

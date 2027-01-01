@@ -2,7 +2,6 @@ import SwiftUI
 
 struct TabsView: View {
     @EnvironmentObject private var pages: Pages
-    @EnvironmentObject private var options: Options
     @Environment(\.dismiss) private var dismiss
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
@@ -16,9 +15,7 @@ struct TabsView: View {
                 }
             }
             LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(pages.roots.filter { options.spots.contains($0.spot!) }) { page in
-                    TabCard(page: page, on: page === pages.current, close: nil) { open(page) }
-                }
+                TabCard(page: pages.roots[0], on: pages.roots[0] === pages.current, close: nil) { open(pages.roots[0]) }
                 ForEach(pages.extras) { page in
                     TabCard(page: page, on: page === pages.current, close: { pages.close(page) }) { open(page) }
                 }
@@ -72,8 +69,7 @@ struct TabCard: View {
         .overlay(alignment: .topTrailing) {
             if let close {
                 Button(action: close) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .bold))
+                    Icon("close", 13)
                         .frame(width: 28, height: 28)
                         .background(.black.opacity(0.7), in: Circle())
                         .frame(width: 44, height: 44)
@@ -93,8 +89,7 @@ struct TabCard: View {
                 Color.card2
             }
         } else {
-            Image(systemName: page.spot?.icon ?? "play.rectangle.fill")
-                .font(.system(size: 24))
+            Icon(page.spot == .home ? "home-on" : "play", 28)
                 .foregroundStyle(Color.soft)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }

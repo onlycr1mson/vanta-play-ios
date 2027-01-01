@@ -11,7 +11,7 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 SheetTitle("Settings") {
-                    GlassButton(icon: "xmark", label: "Close") { dismiss() }
+                    GlassButton(icon: "close", label: "Close") { dismiss() }
                 }
                 look
                 playback
@@ -36,7 +36,7 @@ struct SettingsView: View {
     }
 
     private var look: some View {
-        SetGroup("Look", "paintpalette.fill") {
+        SetGroup("Look", "look") {
             SetDots(title: "Accent colour", note: "The selected tab and topic chips", pick: $options.accent)
             SetPick(title: "Border", note: "The light around the screen. Hidden in fullscreen", choices: [
                 ("rainbow", "Rainbow"), ("red", "Red"), ("purple", "Purple"), ("green", "Green"), ("white", "White"), ("off", "Off")
@@ -49,7 +49,7 @@ struct SettingsView: View {
     }
 
     private var playback: some View {
-        SetGroup("Playback", "play.fill") {
+        SetGroup("Playback", "play") {
             SetSwitch(title: "Fullscreen when I turn my phone", note: "Works while a video is open", on: $options.rotateFull)
             SetPick(title: "Video quality", note: "Or the closest one the video has", choices: [
                 ("auto", "Auto"), ("hd2160", "4K"), ("hd1440", "1440p"), ("hd1080", "1080p"), ("hd720", "720p"), ("large", "480p"), ("medium", "360p")
@@ -62,13 +62,13 @@ struct SettingsView: View {
     }
 
     private var tabs: some View {
-        SetGroup("Tabs", "square.on.square") {
+        SetGroup("Tabs", "tabs") {
             SetSwitch(title: "Bring my tabs back", note: "Reopens your extra tabs when the app starts", on: $options.keepTabs)
         }
     }
 
     private var app: some View {
-        SetGroup("App", "iphone") {
+        SetGroup("App", "phone") {
             SetPick(title: "Open on", note: "The first page when the app starts", choices: [
                 ("home", "Home"), ("shorts", "Shorts"), ("subs", "Subs"), ("you", "You")
             ], pick: $options.start)

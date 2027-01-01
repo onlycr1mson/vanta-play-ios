@@ -20,4 +20,5 @@ A free Apple ID install lasts 7 days, then it needs a refresh.
 - `UI` glass bar, rainbow border, tabs, `Settings` page
 - `Web` one web page per tab, links, fullscreen
 - `Web/Page` the CSS and JS added to YouTube
+- `Assets.xcassets/Icons` icons from [Phosphor](https://phosphoricons.com) (MIT)
 - `project.yml` app name, version, bundle ID
