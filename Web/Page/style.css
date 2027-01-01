@@ -1,0 +1,24 @@
+ytm-pivot-bar-renderer {
+  display: none !important;
+}
+
+ytm-app {
+  padding-bottom: 110px !important;
+}
+
+html,
+body {
+  background: #000 !important;
+}
+
+ytm-chip-cloud-chip-renderer .chip-container {
+  border-radius: 999px !important;
+}
+
+ytm-rich-item-renderer .video-thumbnail-container-large,
+ytm-rich-item-renderer .media-item-thumbnail-container,
+ytm-video-with-context-renderer .video-thumbnail-container-large,
+ytm-video-with-context-renderer .media-item-thumbnail-container {
+  border-radius: 20px !important;
+  overflow: hidden !important;
+}
