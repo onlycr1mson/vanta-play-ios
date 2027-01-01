@@ -1,40 +1,95 @@
 import SwiftUI
 
-struct GlowBorder: View {
+struct GlowBorder: UIViewRepresentable {
+    let look: String
     let strength: Double
-    let radius: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var spin = false
 
-    private let colors: [Color] = [.red, .orange, .yellow, .green, .cyan, .purple, .pink, .red]
+    func makeUIView(context: Context) -> GlowView { GlowView() }
 
-    var body: some View {
-        GeometryReader { geo in
-            let side = hypot(geo.size.width, geo.size.height)
-            AngularGradient(colors: colors, center: .center)
-                .frame(width: side, height: side)
-                .rotationEffect(.degrees(spin ? 360 : 0))
-                .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                .mask {
-                    ZStack {
-                        ring.strokeBorder(lineWidth: 8).blur(radius: 7)
-                        ring.strokeBorder(lineWidth: 2.5)
-                    }
-                }
-        }
-        .opacity(strength)
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.linear(duration: 9).repeatForever(autoreverses: false)) {
-                spin = true
-            }
-        }
+    func updateUIView(_ view: GlowView, context: Context) {
+        view.alpha = strength
+        view.show(look)
+    }
+}
+
+final class GlowView: UIView {
+    private let colours = CAGradientLayer()
+    private let ring = CALayer()
+    private var look = ""
+    private var drawn = CGSize.zero
+
+    private static let sets: [String: [UIColor]] = [
+        "rainbow": [0, 0.08, 0.16, 0.36, 0.52, 0.76, 0.9, 1].map {
+            UIColor(hue: $0, saturation: 0.85, brightness: 1, alpha: 1)
+        },
+        "red": [.init(red: 1, green: 0.15, blue: 0.2, alpha: 1), .init(red: 1, green: 0.45, blue: 0.45, alpha: 1), .init(red: 1, green: 0.15, blue: 0.2, alpha: 1)],
+        "purple": [.init(red: 0.78, green: 0.49, blue: 1, alpha: 1), .init(red: 1, green: 0.44, blue: 0.69, alpha: 1), .init(red: 0.78, green: 0.49, blue: 1, alpha: 1)],
+        "green": [.init(red: 0.2, green: 0.9, blue: 0.45, alpha: 1), .init(red: 0.65, green: 0.91, blue: 0.74, alpha: 1), .init(red: 0.2, green: 0.9, blue: 0.45, alpha: 1)],
+        "white": [.white, .white]
+    ]
+
+    private static let screenRadius: CGFloat = {
+        let key = "_displayCornerRadius"
+        guard UIScreen.main.responds(to: NSSelectorFromString(key)) else { return 55 }
+        return UIScreen.main.value(forKey: key) as? CGFloat ?? 55
+    }()
+
+    init() {
+        super.init(frame: .zero)
+        isUserInteractionEnabled = false
+        isAccessibilityElement = false
+        colours.type = .conic
+        colours.startPoint = CGPoint(x: 0.5, y: 0.5)
+        colours.endPoint = CGPoint(x: 0.5, y: 0)
+        layer.addSublayer(colours)
+        layer.mask = ring
     }
 
-    private var ring: RoundedRectangle {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
+    required init?(coder: NSCoder) { nil }
+
+    func show(_ next: String) {
+        guard next != look else { return }
+        look = next
+        colours.colors = (Self.sets[next] ?? Self.sets["rainbow"]!).map(\.cgColor)
+        colours.removeAllAnimations()
+        guard next != "white", !UIAccessibility.isReduceMotionEnabled else { return }
+        let spin = CABasicAnimation(keyPath: "transform.rotation.z")
+        spin.fromValue = 0
+        spin.toValue = CGFloat.pi * 2
+        spin.duration = 10
+        spin.repeatCount = .infinity
+        spin.isRemovedOnCompletion = false
+        spin.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+        colours.add(spin, forKey: "spin")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, bounds.size != drawn else { return }
+        drawn = bounds.size
+        let side = hypot(bounds.width, bounds.height)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        colours.bounds = CGRect(x: 0, y: 0, width: side, height: side)
+        colours.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        ring.frame = bounds
+        ring.contentsScale = UIScreen.main.scale
+        ring.contents = ringImage().cgImage
+        CATransaction.commit()
+    }
+
+    private func ringImage() -> UIImage {
+        UIGraphicsImageRenderer(bounds: bounds).image { context in
+            let radius = max(Self.screenRadius, 12)
+            let path = UIBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), cornerRadius: radius)
+            UIColor.white.setStroke()
+            context.cgContext.setShadow(offset: .zero, blur: 14 * UIScreen.main.scale, color: UIColor.white.cgColor)
+            path.lineWidth = 3
+            path.stroke()
+            path.stroke()
+            context.cgContext.setShadow(offset: .zero, blur: 0, color: nil)
+            path.lineWidth = 4
+            path.stroke()
+        }
     }
 }

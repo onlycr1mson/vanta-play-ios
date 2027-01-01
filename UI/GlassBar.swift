@@ -1,64 +1,68 @@
 import SwiftUI
 
 struct GlassBar: View {
-    @EnvironmentObject private var web: WebModel
+    @EnvironmentObject private var pages: Pages
+    @EnvironmentObject private var options: Options
+    @Binding var showTabs: Bool
     @Binding var showSettings: Bool
-    @Namespace private var pill
 
     var body: some View {
-        GlassGroup {
-            HStack(spacing: 8) {
-                HStack(spacing: 0) {
-                    ForEach(PlayTab.allCases) { tab in
-                        tabButton(tab)
+        VStack(spacing: 10) {
+            if pages.current.watching {
+                HStack {
+                    GlassButton(icon: "chevron.left", label: "Back") { pages.current.view?.goBack() }
+                        .opacity(pages.current.canGoBack ? 1 : 0)
+                    Spacer()
+                    GlassButton(icon: "pip.enter", label: "Mini player") { pages.current.run("pip()") }
+                }
+                .transition(.opacity)
+            }
+            GlassGroup {
+                HStack(spacing: 8) {
+                    SlideBar(spots: options.spots, selected: pages.current.spot, accent: options.accentColor) {
+                        pages.select($0)
                     }
+                    GlassButton(
+                        icon: "square.on.square",
+                        label: "Tabs",
+                        badge: pages.extras.count,
+                        lit: pages.current.spot == nil
+                    ) { showTabs = true }
+                    GlassButton(icon: "gearshape.fill", label: "Settings") { showSettings = true }
                 }
-                .padding(4)
-                .glass(Capsule())
-
-                if web.isWatching {
-                    roundButton("pip.enter", "Mini player") { web.miniPlayer() }
-                }
-                roundButton("gearshape.fill", "Settings") { showSettings = true }
             }
         }
         .frame(maxWidth: 480)
         .padding(.horizontal, 16)
-        .animation(.snappy, value: web.tab)
-        .animation(.snappy, value: web.isWatching)
+        .animation(.snappy(duration: 0.25), value: pages.current.watching)
     }
+}
 
-    private func tabButton(_ tab: PlayTab) -> some View {
-        Button {
-            web.open(tab)
-        } label: {
-            VStack(spacing: 2) {
-                Image(systemName: tab.icon).font(.system(size: 17, weight: .semibold))
-                Text(tab.title).font(.system(size: 10, weight: .medium))
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 48)
-            .background {
-                if web.tab == tab {
-                    Capsule()
-                        .fill(.white.opacity(0.16))
-                        .matchedGeometryEffect(id: "pill", in: pill)
-                }
-            }
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-    }
+struct GlassButton: View {
+    let icon: String
+    let label: String
+    var badge = 0
+    var lit = false
+    let action: () -> Void
 
-    private func roundButton(_ icon: String, _ label: String, action: @escaping () -> Void) -> some View {
+    var body: some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 17, weight: .semibold))
                 .frame(width: 48, height: 48)
+                .background { if lit { Circle().fill(.white.opacity(0.16)) } }
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .glass(Circle())
+        .overlay(alignment: .topTrailing) {
+            if badge > 0 {
+                Text("\(badge)")
+                    .font(.system(size: 11, weight: .bold))
+                    .frame(minWidth: 18, minHeight: 18)
+                    .background(Color.card2, in: Capsule())
+            }
+        }
         .accessibilityLabel(label)
     }
 }

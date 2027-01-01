@@ -16,8 +16,8 @@ Unofficial YouTube app for iPhone, iOS 17 and up. Liquid Glass needs iOS 26, old
 A free Apple ID install lasts 7 days, then it needs a refresh.
 
 ## Files
-- `App` app start and tabs
-- `UI` glass bar, rainbow border, settings
-- `Web` web view and links
+- `App` app start, saved settings, update check
+- `UI` glass bar, rainbow border, tabs, `Settings` page
+- `Web` one web page per tab, links, fullscreen
 - `Web/Page` the CSS and JS added to YouTube
 - `project.yml` app name, version, bundle ID
