@@ -12,6 +12,8 @@ struct TopicsRow: View {
         pages.current.chips.filter { !library.hiddenChips.contains($0.name) }
     }
 
+    private var empty: Bool { pages.current.chips.isEmpty && library.topics.isEmpty }
+
     private var hidden: Int {
         pages.current.chips.filter { library.hiddenChips.contains($0.name) }.count
     }
@@ -19,11 +21,11 @@ struct TopicsRow: View {
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                small(library.foldedChips ? "fold" : "back", library.foldedChips ? "Show topics" : "Hide topics") {
+                if !empty { small(library.foldedChips ? "fold" : "back", library.foldedChips ? "Show topics" : "Hide topics") {
                     library.foldedChips.toggle()
                     editing = false
-                }
-                if library.foldedChips {
+                } }
+                if library.foldedChips && !empty {
                     Text("Topics").font(.system(size: 14)).foregroundStyle(Color.soft)
                 } else {
                     row
@@ -61,6 +63,7 @@ struct TopicsRow: View {
             }
         }
         small("plus", "Add a topic") { adding = true }
+        if empty { Text("Add a topic").font(.system(size: 14)).foregroundStyle(Color.soft) }
         if !chips.isEmpty || !library.topics.isEmpty {
             Button(editing ? "Done" : "Edit") { editing.toggle() }
                 .buttonStyle(.press)

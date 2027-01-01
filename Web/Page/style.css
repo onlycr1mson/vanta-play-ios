@@ -30,9 +30,13 @@ ytm-pivot-bar-renderer {
   display: none !important;
 }
 
-ytm-mobile-topbar-renderer,
-.mobile-topbar-header-background {
+html:root body ytm-mobile-topbar-renderer,
+html:root body .mobile-topbar-header-background {
   display: none !important;
+}
+
+.reel-player-overlay-top-bar {
+  transform: translateY(var(--vanta-room, 0));
 }
 
 ytm-app {

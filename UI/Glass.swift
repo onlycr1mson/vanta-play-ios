@@ -15,7 +15,7 @@ extension View {
     @ViewBuilder
     func glassSheet() -> some View {
         if #available(iOS 26.0, *) {
-            self
+            background { Color.black.opacity(0.6).ignoresSafeArea() }
         } else {
             presentationCornerRadius(40).presentationBackground(.ultraThinMaterial)
         }
