@@ -33,6 +33,7 @@ struct SlideBar: View {
                     }
                 }
             }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .leading)
             .contentShape(Capsule())
             .gesture(slide(cell))
             .animation(.spring(response: 0.28, dampingFraction: 0.78), value: index)
