@@ -23,9 +23,9 @@ struct LoadingScreen: View {
                     }
                     .padding(.bottom, 36)
                     ZStack(alignment: .leading) {
-                        Capsule().fill(.white.opacity(0.16))
-                        Capsule().fill(.white.opacity(0.2)).frame(width: wide * min(at + 0.14, 1))
-                        Capsule().fill(red).frame(width: wide * at)
+                        Capsule().fill(.white.opacity(0.16)).frame(height: 4)
+                        Capsule().fill(.white.opacity(0.2)).frame(width: wide * min(at + 0.14, 1), height: 4)
+                        Capsule().fill(red).frame(width: wide * at, height: 4)
                         Circle().fill(red).frame(width: 14, height: 14).offset(x: wide * at - 7)
                     }
                     .frame(width: wide, height: 4)

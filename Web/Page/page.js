@@ -68,6 +68,7 @@
     const shorts = location.pathname.startsWith('/shorts');
     const top = shorts ? 0 : room.top + (location.pathname === '/' ? room.home : 0);
     root.style.setProperty('--vanta-top', top + 'px');
+    root.style.setProperty('--vanta-room', room.top + 'px');
     root.style.setProperty('--vanta-bottom', room.bottom + 'px');
   };
 

@@ -17,7 +17,7 @@ struct TopBar: View {
                                 .frame(width: 26, height: 26)
                                 .frame(width: 44, height: 44)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         .glass(Circle())
                         .accessibilityLabel("Home")
                     }
@@ -34,7 +34,7 @@ struct TopBar: View {
                         .frame(height: 44)
                         .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .glass(Capsule())
                     .accessibilityLabel("Search")
                 }

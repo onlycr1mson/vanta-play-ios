@@ -26,7 +26,8 @@ struct PlayerControls: View {
                     }
                     Spacer()
                 }
-                .padding(10)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
             }
         }
         .animation(.easeOut(duration: 0.2), value: shown)
@@ -74,8 +75,8 @@ struct PlayerControls: View {
                 }
             }
         }
-        .padding(.leading, max(inset.leading, 12))
-        .padding(.trailing, max(inset.trailing, 12))
+        .padding(.leading, max(inset.leading, 20))
+        .padding(.trailing, max(inset.trailing, 20))
         .padding(.top, player.full ? max(inset.top, 14) : 8)
         .padding(.bottom, player.full ? max(inset.bottom, 14) : 8)
     }

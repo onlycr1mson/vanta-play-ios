@@ -12,7 +12,7 @@ struct LibraryView: View {
             HStack(spacing: 8) {
                 ForEach(["Tabs", "Queue", "Moments"], id: \.self) { name in
                     Button(name) { part = name }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         .font(.system(size: 15, weight: .semibold))
                         .padding(.horizontal, 16)
                         .frame(height: 40)
@@ -93,7 +93,7 @@ struct TabCard: View {
                 RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(options.accentColor, lineWidth: on ? 2 : 0)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .overlay(alignment: .topTrailing) {
             if let close {
                 Button(action: close) {
@@ -102,7 +102,7 @@ struct TabCard: View {
                         .background(.black.opacity(0.7), in: Circle())
                         .frame(width: 44, height: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel("Close tab")
             }
         }

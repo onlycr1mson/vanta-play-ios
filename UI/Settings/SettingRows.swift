@@ -69,7 +69,7 @@ struct SetPick: View {
                 HStack(spacing: 8) {
                     ForEach(choices, id: \.0) { key, name in
                         Button(name) { pick = key }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                             .font(.system(size: 14, weight: .medium))
                             .padding(.horizontal, 14)
                             .frame(height: 38)
@@ -103,7 +103,7 @@ struct SetDots: View {
                             .overlay(Circle().stroke(.white, lineWidth: pick == key ? 2.5 : 0))
                             .frame(width: 44, height: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityLabel(key)
                     .accessibilityAddTraits(pick == key ? .isSelected : [])
                 }
@@ -139,7 +139,7 @@ struct SetAction: View {
             SetText(title: title, note: note)
             Spacer()
             Button(button, action: action)
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .font(.system(size: 14, weight: .medium))
                 .padding(.horizontal, 16)
                 .frame(height: 38)

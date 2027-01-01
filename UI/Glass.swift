@@ -15,7 +15,7 @@ extension View {
     @ViewBuilder
     func glassSheet() -> some View {
         if #available(iOS 26.0, *) {
-            self
+            background { Color.black.opacity(0.6).ignoresSafeArea() }
         } else {
             presentationCornerRadius(40).presentationBackground(.ultraThinMaterial)
         }
@@ -49,7 +49,7 @@ struct GlassButton: View {
                 .background { if lit { Circle().fill(.white.opacity(0.16)) } }
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .glass(Circle())
         .accessibilityLabel(badge > 0 ? "\(label), \(badge) open" : label)
     }
