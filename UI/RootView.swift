@@ -5,8 +5,8 @@ struct RootView: View {
     @EnvironmentObject private var player: Player
     @EnvironmentObject private var options: Options
     @Environment(\.scenePhase) private var phase
-    @State private var showLibrary = false
-    @State private var showSettings = false
+    @State private var showLibrary = CommandLine.arguments.contains("-tabs")
+    @State private var showSettings = CommandLine.arguments.contains("-settings")
     @State private var searching = false
 
     var body: some View {
@@ -82,6 +82,19 @@ struct RootView: View {
         .onChange(of: phase) { old, new in
             if old == .active && new == .inactive { player.leaving() }
             if new == .active { player.returned() }
+        }
+        .task {
+            let a = CommandLine.arguments
+            if a.contains("-results") { pages.browse(Links.search("minecraft build")) }
+            if a.contains("-shorts") { pages.select(.shorts) }
+            if a.contains("-search") { try? await Task.sleep(for: .seconds(8)); searching = true }
+            if a.contains("-video") {
+                pages.play(URL(string: "https://m.youtube.com/watch?v=aqz-KE-bpKQ")!)
+                try? await Task.sleep(for: .seconds(9))
+                player.fake()
+                if a.contains("-mini") { try? await Task.sleep(for: .seconds(1)); player.minimize() }
+                if a.contains("-full") { try? await Task.sleep(for: .seconds(1)); player.toggleFull() }
+            }
         }
         .sheet(isPresented: $showLibrary) { LibraryView() }
         .sheet(isPresented: $showSettings) { SettingsView() }

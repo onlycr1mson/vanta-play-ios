@@ -209,7 +209,14 @@ final class Player: ObservableObject {
         }
     }
 
+    private var faked = false
+    func fake() {
+        update(["id": "aqz-KE-bpKQ", "title": "Big Buck Bunny 60fps 4K", "by": "Blender", "length": 634.0, "at": 210.0, "height": 226.0, "paused": true, "levels": [["auto", "Auto"]], "quality": "auto", "speed": "1"])
+        faked = true
+    }
+
     private func update(_ body: [String: Any]) {
+        if faked { return }
         func text(_ key: String) -> String { body[key] as? String ?? "" }
         func number(_ key: String) -> Double { (body[key] as? NSNumber)?.doubleValue ?? 0 }
         func flag(_ key: String) -> Bool { body[key] as? Bool ?? false }

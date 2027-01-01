@@ -1,43 +1,42 @@
-name: Build IPA
+name: Preview
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
+    branches: [preview]
 permissions:
   contents: write
 jobs:
-  build:
+  shots:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Make the Xcode project
-        run: |
-          xcodebuild -version
-          brew install xcodegen
-          xcodegen generate
+      - run: brew install xcodegen && xcodegen generate
       - name: Build
         run: |
           set -o pipefail
-          xcodebuild -project VantaPlay.xcodeproj -scheme VantaPlay \
-            -configuration Release -destination 'generic/platform=iOS' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} build
-      - name: Package
+          xcodebuild -project VantaPlay.xcodeproj -scheme VantaPlay -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Shots
         run: |
-          mkdir Payload
-          cp -R build/Build/Products/Release-iphoneos/VantaPlay.app Payload/
-          zip -qry VantaPlay.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: VantaPlay
-          path: VantaPlay.ipa
-          if-no-files-found: error
-      - name: Publish direct download
-        env:
-          GH_TOKEN: ${{ github.token }}
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67] Pro \\(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID
+          xcrun simctl install $ID build/Build/Products/Release-iphonesimulator/VantaPlay.app
+          mkdir shots
+          snap() { N=$1; W=$2; shift 2; xcrun simctl terminate $ID com.vanta.play || true; xcrun simctl launch $ID com.vanta.play "$@"; sleep $W; xcrun simctl io $ID screenshot shots/$N.png; }
+          snap warm 3
+          sleep 25
+          snap load 1
+          snap home 12
+          snap results 12 -results
+          snap video 14 -video
+          snap mini 16 -video -mini
+          snap full 17 -video -full
+          snap search 11 -search
+          snap shorts 14 -shorts
+          snap tabs 8 -tabs
+          snap settings 8 -settings
+          cd shots && for f in *.png; do sips -Z 1100 $f >/dev/null; done
+      - name: Keep shots
+        if: always()
         run: |
-          TAG="build-${{ github.run_number }}-${{ github.run_attempt }}"
-          gh release create "$TAG" VantaPlay.ipa --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "Vanta Play iOS build ${{ github.run_number }}" \
-            --notes "Unsigned IPA. Install with Sideloadly, AltStore or SideStore." --latest
+          git config user.name preview; git config user.email preview@users.noreply.github.com
+          git checkout --orphan preview-shots; git rm -rqf --cached .; git add -f shots; git commit -qm shots; git push -qf origin preview-shots
