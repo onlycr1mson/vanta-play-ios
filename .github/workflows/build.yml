@@ -7,8 +7,8 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-26-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Make the Xcode project
