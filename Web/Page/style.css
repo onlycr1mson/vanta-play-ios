@@ -92,7 +92,7 @@ html.vanta-full #player-container-id {
   transform: none !important;
 }
 
-html.vanta-full :is(#player, #movie_player, .html5-video-container, #player-control-container, #player-control-overlay) {
+html.vanta-full :is(#player, #movie_player, .html5-video-container, #player-control-overlay) {
   width: 100% !important;
   height: 100% !important;
   max-height: none !important;
@@ -102,6 +102,22 @@ html.vanta-full :is(#player, #movie_player, .html5-video-container, #player-cont
 html.vanta-full #player-control-container {
   position: absolute !important;
   inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+}
+
+@media (orientation: landscape) {
+  html.vanta-full #player-control-container {
+    inset: 0 52px 8px !important;
+  }
+}
+
+html.vanta-full .player-controls-background {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 html.vanta-full video.html5-main-video {

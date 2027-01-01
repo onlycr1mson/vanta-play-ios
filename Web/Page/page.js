@@ -46,6 +46,8 @@
     const link = document.querySelector(APP_LINKS);
     const close = link && link.closest('dialog').querySelector('button');
     if (close) close.click();
+    const open = document.querySelector('.mobile-topbar-header-sign-in-button');
+    if (open && /open app/i.test(open.textContent)) open.style.display = 'none';
     if (!S.keepGoing) return;
     for (const box of document.querySelectorAll('dialog, .dialog')) {
       if (!box.offsetHeight || !/continue watching/i.test(box.textContent)) continue;

@@ -13,7 +13,7 @@ struct RootView: View {
                 (pages.full ? Color.black : Color.page).ignoresSafeArea()
 
                 PageHost(current: pages.current, awake: pages.awake)
-                    .padding(.bottom, pages.current.onShorts && !pages.full ? low + 64 : 0)
+                    .padding(.bottom, pages.current.onShorts && !pages.full ? low + 66 : 0)
                     .ignoresSafeArea(.container, edges: pages.full ? .all : .bottom)
 
                 if pages.current.failed {
@@ -24,8 +24,7 @@ struct RootView: View {
 
                 if !pages.full {
                     GlassBar(showTabs: $showTabs, showSettings: $showSettings)
-                        .padding(.bottom, low)
-                        .ignoresSafeArea(.container, edges: .bottom)
+                        .padding(.bottom, low - geo.safeAreaInsets.bottom)
                         .transition(.opacity)
                 }
 

@@ -72,7 +72,7 @@ final class Pages: ObservableObject {
 
     func turned(wide: Bool) {
         guard UIDevice.current.userInterfaceIdiom == .phone else { return }
-        if wide, !full, options.rotateFull, current.watching { setFull(true) }
+        if wide, !full, options.rotateFull, current.hasVideo { setFull(true) }
         if !wide, full, !fullTall { setFull(false) }
     }
 

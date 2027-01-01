@@ -17,6 +17,7 @@ final class PageModel: NSObject, ObservableObject, Identifiable {
 
     private(set) var view: WKWebView?
     var signingIn = false
+    var hasVideo = false
     private var bag = Set<AnyCancellable>()
 
     init(spot: Spot? = nil, url: URL) {
@@ -28,6 +29,7 @@ final class PageModel: NSObject, ObservableObject, Identifiable {
     var onShorts: Bool { url.path.hasPrefix("/shorts") }
 
     var name: String {
+        if let spot, spot.owns(url) { return spot.title }
         let text = title.replacingOccurrences(of: " - YouTube", with: "")
         return text.isEmpty || text == "YouTube" ? spot?.title ?? "New tab" : text
     }
@@ -51,6 +53,7 @@ final class PageModel: NSObject, ObservableObject, Identifiable {
             .sink { [weak self] in
                 guard let self, let next = $0, next != self.url else { return }
                 self.url = next
+                if !self.watching { self.hasVideo = false }
                 self.pages?.moved(self)
             }
             .store(in: &bag)
@@ -72,6 +75,7 @@ final class PageModel: NSObject, ObservableObject, Identifiable {
         view = nil
         loaded = false
         playing = false
+        hasVideo = false
     }
 
     func run(_ code: String) {
@@ -101,6 +105,7 @@ final class PageModel: NSObject, ObservableObject, Identifiable {
             pages?.style(self)
         case "play":
             playing = true
+            hasVideo = watching
             pages?.started(self)
         case "pause":
             playing = false

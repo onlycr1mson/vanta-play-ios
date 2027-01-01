@@ -47,22 +47,25 @@ struct GlassButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 17, weight: .semibold))
+            picture
                 .frame(width: 48, height: 48)
                 .background { if lit { Circle().fill(.white.opacity(0.16)) } }
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .glass(Circle())
-        .overlay(alignment: .topTrailing) {
-            if badge > 0 {
-                Text("\(badge)")
-                    .font(.system(size: 11, weight: .bold))
-                    .frame(minWidth: 18, minHeight: 18)
-                    .background(Color.card2, in: Capsule())
-            }
+        .accessibilityLabel(badge > 0 ? "\(label), \(badge) open" : label)
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        if badge > 0 {
+            Text("\(badge)")
+                .font(.system(size: 13, weight: .bold))
+                .frame(width: 22, height: 22)
+                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(lineWidth: 2))
+        } else {
+            Image(systemName: icon).font(.system(size: 17, weight: .semibold))
         }
-        .accessibilityLabel(label)
     }
 }
